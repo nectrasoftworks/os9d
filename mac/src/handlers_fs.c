@@ -18,6 +18,7 @@
 #include <DateTimeUtils.h>
 #include <Events.h>
 #include <Files.h>
+#include <Script.h>
 #include <string.h>
 
 typedef struct {

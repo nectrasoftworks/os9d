@@ -29,6 +29,7 @@
 #include <Processes.h>
 #include <Quickdraw.h>
 #include <Resources.h>
+#include <Script.h>
 #include <TextEdit.h>
 #include <Windows.h>
 #include <string.h>

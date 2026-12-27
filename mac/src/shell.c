@@ -23,6 +23,7 @@
 #include <Gestalt.h>
 #include <Memory.h>
 #include <Processes.h>
+#include <Script.h>
 #include <string.h>
 
 extern uint32_t gStartTick;
