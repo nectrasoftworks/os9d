@@ -1,0 +1,10 @@
+# OS files
+.DS_Store
+
+# Build outputs
+host/bin/
+mac/build*/
+
+# Local test screenshots
+/full.png
+*.png
