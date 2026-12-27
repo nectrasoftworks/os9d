@@ -213,3 +213,8 @@ Pushing to `main` runs [.github/workflows/release.yml](.github/workflows/release
 3. Builds the PowerPC Mac OS 9 daemon (`os9d.bin` and `os9d.dsk`) inside the official `ghcr.io/autc04/retro68` container after fetching and caching Apple's `MPW-GM.img.bin` Universal Interfaces image from the Internet Archive (overrideable via the `UNIVERSAL_INTERFACES_URL` repository variable).
 4. Publishes a GitHub Release tagged `vYYYY.MM.DD-<run_number>` with auto-generated release notes, all host platform archives, `os9d.bin`, `os9d.dsk`, and `SHA256SUMS.txt`.
 
+## License
+
+Licensed under the **MIT + No Capture License (MITNC-1.1)** (`SPDX-License-Identifier: LicenseRef-MITNC-1.1`). See [LICENSE](LICENSE) for the full text.
+
+

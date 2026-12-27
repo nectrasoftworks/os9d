@@ -91,12 +91,12 @@ jobs:
       - name: Package release archive
         run: |
           mkdir -p dist
-          cp README.md PROTOCOL.md stage/
+          cp README.md PROTOCOL.md LICENSE stage/
           NAME="os9d-${{ matrix.goos }}-${{ matrix.goarch }}"
           if [ "${{ matrix.archive }}" = "zip" ]; then
-            (cd stage && zip -q "../dist/${NAME}.zip" "os9d${{ matrix.ext }}" "os9${{ matrix.ext }}" README.md PROTOCOL.md)
+            (cd stage && zip -q "../dist/${NAME}.zip" "os9d${{ matrix.ext }}" "os9${{ matrix.ext }}" README.md PROTOCOL.md LICENSE)
           else
-            tar -C stage -czf "dist/${NAME}.tar.gz" "os9d${{ matrix.ext }}" "os9${{ matrix.ext }}" README.md PROTOCOL.md
+            tar -C stage -czf "dist/${NAME}.tar.gz" "os9d${{ matrix.ext }}" "os9${{ matrix.ext }}" README.md PROTOCOL.md LICENSE
           fi
 
       - name: Upload build artifact
