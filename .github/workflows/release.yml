@@ -16,6 +16,9 @@ concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
+env:
+  DEFAULT_INTERFACES_URL: https://web.archive.org/web/20210309154524id_/https://staticky.com/mirrors/ftp.apple.com/developer/Tool_Chest/Core_Mac_OS_Tools/MPW_etc./MPW-GM_Images/MPW-GM.img.bin
+
 jobs:
   test:
     name: Test Go Host
@@ -37,7 +40,7 @@ jobs:
           go test -race -v ./...
 
   build-host:
-    name: Build (${{ matrix.goos }}/${{ matrix.goarch }})
+    name: Build Host (${{ matrix.goos }}/${{ matrix.goarch }})
     needs: test
     runs-on: ubuntu-latest
     strategy:
@@ -103,9 +106,65 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
+  build-mac:
+    name: Build Mac OS 9 Daemon (PowerPC)
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/autc04/retro68:latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cache Apple MPW-GM Universal Interfaces image
+        id: mpw-cache
+        uses: actions/cache@v4
+        with:
+          path: .mpw-cache/MPW-GM.img.bin
+          key: mpw-gm-universal-interfaces-v1
+
+      - name: Fetch MPW-GM.img.bin from Internet Archive
+        if: steps.mpw-cache.outputs.cache-hit != 'true'
+        env:
+          INTERFACES_URL: ${{ vars.UNIVERSAL_INTERFACES_URL || env.DEFAULT_INTERFACES_URL }}
+        run: |
+          mkdir -p .mpw-cache
+          curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors \
+            "$INTERFACES_URL" \
+            -o .mpw-cache/MPW-GM.img.bin
+          ls -lh .mpw-cache/MPW-GM.img.bin
+
+      - name: Install Apple Universal Interfaces (OpenTransport PPC)
+        run: |
+          export PATH="/Retro68-build/toolchain/bin:$PATH"
+          rm -rf /tmp/mpw-work
+          mkdir -p /tmp/mpw-work
+          cp .mpw-cache/MPW-GM.img.bin /tmp/mpw-work/MPW-GM.img.bin
+          /Retro68-build/bin/install-universal-interfaces.sh /tmp/mpw-work MPW-GM.img.bin
+          /Retro68-build/bin/interfaces-and-libraries.sh /Retro68-build/toolchain /tmp/mpw-work/InterfacesAndLibraries false true false
+
+      - name: Build PowerPC os9d application
+        run: |
+          export PATH="/Retro68-build/toolchain/bin:$PATH"
+          cmake -S mac -B mac/build-ppc \
+            -DCMAKE_TOOLCHAIN_FILE=/Retro68-build/toolchain/powerpc-apple-macos/cmake/retroppc.toolchain.cmake
+          cmake --build mac/build-ppc
+          mkdir -p dist-mac
+          cp mac/build-ppc/os9d.bin dist-mac/os9d.bin
+          cp mac/build-ppc/os9d.dsk dist-mac/os9d.dsk
+          ls -lh dist-mac/
+
+      - name: Upload Mac OS 9 artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac-os9-ppc
+          path: dist-mac/*
+          if-no-files-found: error
+
   release:
     name: Create GitHub Release
-    needs: build-host
+    needs:
+      - build-host
+      - build-mac
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:

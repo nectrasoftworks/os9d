@@ -70,7 +70,9 @@ go build -o bin/os9  ./cmd/os9
 
 ### 2. Mac OS 9 PowerPC Daemon (Retro68)
 
-Requires a [Retro68](https://github.com/autc04/Retro68) PowerPC toolchain (`retroppc.toolchain.cmake`):
+Requires a [Retro68](https://github.com/autc04/Retro68) PowerPC toolchain (`retroppc.toolchain.cmake`) configured with **Apple Universal Interfaces 3.x** (not the default open-source Multiversal Interfaces):
+
+> **Important (OpenTransport / Universal Interfaces requirement):** `os9d` uses Classic Mac OS OpenTransport (`OpenTransport.h`, `OpenTptInternet.h`) and links against Apple's PowerPC OpenTransport libraries (`OpenTransportAppPPC`, `OpenTptInetPPC`, `OpenTransportLib`, `OpenTptInternetLib`, `OpenTransportUtilLib`). Retro68's bundled open-source Multiversal Interfaces do **not** include OpenTransport. Before building, install Apple's Universal Interfaces (e.g. from Apple's MPW 3.5 Golden Master image `MPW-GM.img.bin`, available from the Internet Archive, Macintosh Garden, or Macintosh Repository) into Retro68's `InterfacesAndLibraries` directory and link Universal Interfaces.
 
 ```bash
 cmake -S mac -B mac/build-ppc \
@@ -78,7 +80,7 @@ cmake -S mac -B mac/build-ppc \
 cmake --build mac/build-ppc
 ```
 
-This builds `mac/build-ppc/os9d.bin` (MacBinary), `os9d.APPL`, and `os9d.dsk`.
+This builds `mac/build-ppc/os9d.bin` (MacBinary, ready for `os9 update`), `os9d.APPL`, and `os9d.dsk` (800 KB HFS disk image).
 
 ## Mac OS 9 Setup & Configuration
 
@@ -207,8 +209,7 @@ See [PROTOCOL.md](PROTOCOL.md) for the complete binary wire specification (frame
 
 Pushing to `main` runs [.github/workflows/release.yml](.github/workflows/release.yml), which:
 1. Runs `go vet ./...` and `go test -race ./...` in `host/`.
-2. Cross-compiles stripped `os9d` and `os9` binaries for `darwin/arm64`, `darwin/amd64`, `linux/amd64`, `linux/arm64`, and `windows/amd64`.
-3. Publishes a GitHub Release tagged `vYYYY.MM.DD-<run_number>` with auto-generated release notes, platform archives, and `SHA256SUMS.txt`.
-
-> **Note:** The PowerPC Mac OS 9 daemon (`mac/`) links against Apple's proprietary Universal Interfaces OpenTransport libraries and is built locally with Retro68 rather than in public CI runners.
+2. Cross-compiles stripped `os9d` and `os9` host binaries for `darwin/arm64`, `darwin/amd64`, `linux/amd64`, `linux/arm64`, and `windows/amd64`.
+3. Builds the PowerPC Mac OS 9 daemon (`os9d.bin` and `os9d.dsk`) inside the official `ghcr.io/autc04/retro68` container after fetching and caching Apple's `MPW-GM.img.bin` Universal Interfaces image from the Internet Archive (overrideable via the `UNIVERSAL_INTERFACES_URL` repository variable).
+4. Publishes a GitHub Release tagged `vYYYY.MM.DD-<run_number>` with auto-generated release notes, all host platform archives, `os9d.bin`, `os9d.dsk`, and `SHA256SUMS.txt`.
 
